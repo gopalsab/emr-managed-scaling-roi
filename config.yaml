@@ -1,0 +1,68 @@
+# EMR Managed Scaling ROI Calculator Configuration
+
+# Default AWS region
+region: us-east-1
+
+# Analysis defaults
+defaults:
+  period_days: 7
+  metric_period_seconds: 300  # 5-minute granularity
+  output_format: console      # console, csv, html, json
+
+# Instance pricing (On-Demand, USD/hour)
+# Update these based on your region and instance types
+instance_pricing:
+  # Graviton (ARM) instances
+  r6g.xlarge: 0.2688
+  r6g.2xlarge: 0.5376
+  r6g.4xlarge: 1.0752
+  r6g.8xlarge: 2.1504
+  r6g.12xlarge: 3.2256
+  r6g.16xlarge: 4.3008
+  # Intel instances
+  r5.xlarge: 0.252
+  r5.2xlarge: 0.504
+  r5.4xlarge: 1.008
+  r5.8xlarge: 2.016
+  r5.12xlarge: 3.024
+  r5.16xlarge: 4.032
+  # General purpose
+  m5.xlarge: 0.192
+  m5.2xlarge: 0.384
+  m5.4xlarge: 0.768
+  m5.8xlarge: 1.536
+  m6g.xlarge: 0.154
+  m6g.2xlarge: 0.308
+  m6g.4xlarge: 0.616
+  m6g.8xlarge: 1.232
+
+# EMR pricing surcharge (per instance-hour, varies by instance type)
+# See: https://aws.amazon.com/emr/pricing/
+emr_surcharge:
+  xlarge: 0.048
+  2xlarge: 0.096
+  4xlarge: 0.192
+  8xlarge: 0.27
+  12xlarge: 0.27
+  16xlarge: 0.27
+
+# CloudWatch metrics to collect
+metrics:
+  capacity:
+    - TotalNodesRunning
+    - TotalNodesRequested
+    - CoreNodesRunning
+    - TaskNodesRunning
+  utilization:
+    - YARNMemoryAvailablePercentage
+    - ContainerPendingRatio
+  workload:
+    - AppsRunning
+    - AppsPending
+    - IsIdle
+
+# Report thresholds
+thresholds:
+  good_utilization_pct: 70       # YARN utilization above this is "good"
+  over_provisioned_pct: 40       # Below this = over-provisioned
+  savings_significant_pct: 10    # Below this = minimal savings
